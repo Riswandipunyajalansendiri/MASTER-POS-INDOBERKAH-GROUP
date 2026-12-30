@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indoberkah POS — Grosir & Eceran Sembako</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar: #0f172a;
+    --sidebar-hover: #1e293b;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --primary: #2563eb;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.4; }
+  .hidden { display: none !important; }
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%);
+    padding: 20px;
+  }
+  .login-card {
+    background: #fff; width: 100%; max-width: 440px; border-radius: 16px;
+    padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .login-logo {
+    width: 46px; height: 46px; border-radius: 12px; background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px;
+  }
+  .login-title { font-size: 20px; font-weight: 800; color: var(--sidebar); }
+  .login-sub { font-size: 12px; color: var(--muted); }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 13px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px;
+    font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-block { width: 100%; padding: 11px; font-size: 14px; }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .demo-btn {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;
+    text-align: left; cursor: pointer; font-size: 11px; color: #334155;
+  }
+  .demo-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+  .demo-btn strong { display: block; font-size: 12px; color: var(--sidebar); }
+  .app-shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 245px; background: var(--sidebar); color: #e2e8f0; display: flex;
+    flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+  .sb-header { padding: 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1e293b; }
+  .sb-logo {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+  .sb-nav { padding: 10px 8px; flex: 1; }
+  .nav-item {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    border: none; background: transparent; color: #cbd5e1; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 500; text-align: left; margin-bottom: 3px;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .sb-footer { padding: 12px; border-top: 1px solid #1e293b; font-size: 12px; }
+  .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+  }
+  .tb-left, .tb-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-gray { background: #e2e8f0; color: #334155; }
+  .content { padding: 20px; max-width: 1400px; width: 100%; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--sidebar); }
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .grid-2, .grid-3, .grid-4, .pos-layout { grid-template-columns: 1fr !important; }
+  }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--sidebar); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12px; }
+  tr:hover td { background: #f8fafc; }
+  .pos-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill { padding: 6px 14px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .pill.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .prod-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+  .prod-card h4 { font-size: 13px; margin-bottom: 4px; }
+  .prod-price { font-size: 15px; font-weight: 800; color: var(--accent); margin: 4px 0; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .qty-box { display: inline-flex; align-items: center; gap: 4px; }
+  .qty-btn { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-weight: 700; }
+  .pay-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; }
+  .money-big { font-size: 20px; font-weight: 800; }
+  .text-green { color: var(--success); }
+  .text-red { color: var(--danger); }
+  .text-muted { color: var(--muted); font-size: 12px; }
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .modal-backdrop { display: none; pointer-events: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.active { display: flex; pointer-events: auto; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .receipt-paper { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #fff; border: 1px dashed #94a3b8; padding: 14px; margin: 10px auto; color: #000; }
+  .receipt-58 { max-width: 240px; }
+  .receipt-80 { max-width: 340px; }
+  .receipt-paper hr { border: none; border-top: 1px dashed #64748b; margin: 8px 0; }
+  .r-row { display: flex; justify-content: space-between; gap: 6px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--sidebar); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; display: none; }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">IB</div>
+      <div>
+        <div class="login-title">INDOBERKAH POS</div>
+        <div class="login-sub">Grosir & Eceran Sembako • Panakkukang & Mallawa</div>
+      </div>
+    </div>
+    <div id="jsErrorBox" style="display:none;background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;font-weight:600;"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username / No. WA</label>
+        <input id="loginUser" type="text" placeholder="owner / spv_panakkukang / crew / sales / mitra / customer" required>
+      </div>
+      <div class="form-group">
+        <label>PIN / Password</label>
+        <input id="loginPass" type="password" placeholder="Default: 1234" required>
+      </div>
+      <div id="loginErr" class="text-red hidden" style="margin-bottom:10px;font-size:12px;font-weight:600;"></div>
+      <button type="submit" class="btn btn-accent btn-block">Masuk Aplikasi</button>
+    </form>
+    <div style="margin-top:16px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Akun Demo Cepat (PIN: 1234)</div>
+    <div class="demo-grid">
+      <button type="button" class="demo-btn" data-demo="owner" onclick="window.__doDemo && window.__doDemo('owner')"><strong>👑 Owner</strong>Semua Cabang & Menu</button>
+      <button type="button" class="demo-btn" data-demo="spv_panakkukang" onclick="window.__doDemo && window.__doDemo('spv_panakkukang')"><strong>🛡️ Supervisor</strong>Cab. Panakkukang</button>
+      <button type="button" class="demo-btn" data-demo="crew" onclick="window.__doDemo && window.__doDemo('crew')"><strong>🛒 Crew (Kasir/Gudang)</strong>Cab. Panakkukang</button>
+      <button type="button" class="demo-btn" data-demo="sales" onclick="window.__doDemo && window.__doDemo('sales')"><strong>🛵 Sales</strong>Kunjungan & Kontrak</button>
+      <button type="button" class="demo-btn" data-demo="mitra" onclick="window.__doDemo && window.__doDemo('mitra')"><strong>🤝 Mitra Penitip</strong>Pantau Stok Titipan</button>
+      <button type="button" class="demo-btn" data-demo="customer" onclick="window.__doDemo && window.__doDemo('customer')"><strong>🛍️ Customer</strong>Belanja dari Aplikasi</button>
+    </div>
+  </div>
+</div>
+
+<div id="appShell" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">IB</div>
+      <div style="min-width:0;">
+        <div style="font-weight:800;font-size:14px;color:#fff;">INDOBERKAH</div>
+        <div id="sbUserRole" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Owner</div>
+      </div>
+    </div>
+    <nav id="sbNav" class="sb-nav"></nav>
+    <div class="sb-footer">
+      <div id="sbUserName" style="font-weight:600;margin-bottom:6px;color:#fff;">-</div>
+      <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-bottom:6px;" data-action="change-pass">🔑 Ganti Password</button>
+      <button type="button" class="btn btn-outline btn-sm btn-block" data-action="logout">Keluar / Ganti Akun</button>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="tb-left">
+        <strong id="pageTitle" style="font-size:16px;">Dashboard</strong>
+        <select id="branchSelect" style="width:auto;padding:5px 10px;font-weight:600;"></select>
+      </div>
+      <div class="tb-right">
+        <button type="button" id="onlineBtn" class="badge badge-green" style="border:none;cursor:pointer;" data-action="toggle-online">● Online</button>
+        <button type="button" id="syncBtn" class="btn btn-outline btn-sm hidden" data-action="sync-now">Sync (0)</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="last-receipt">🧾 Struk Terakhir</button>
+      </div>
+    </header>
+    <main id="mainContent" class="content"></main>
+  </div>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="modalTitle" style="font-size:16px;">Modal</strong>
+      <button type="button" class="btn btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var box = document.getElementById('jsErrorBox');
+  if (box) { box.style.display = 'block'; box.textContent = 'Error JS baris ' + line + ': ' + msg; }
+};
+(function() {
+  const STORAGE_KEY = 'indoberkah_pos_v23';
+  const ROLE_PERMISSIONS = {
+    owner:      ['*'],
+    supervisor: ['dashboard', 'pos_sembako', 'pos_bbm', 'pos_konter', 'inventory', 'pelanggan', 'supplier', 'sales', 'kontrak', 'titip_barang', 'maintenance', 'pengambilan', 'shift', 'audit'],
+    crew:       ['pos_sembako', 'pos_bbm', 'pos_konter', 'inventory', 'pelanggan', 'titip_barang', 'maintenance', 'pengambilan', 'shift'],
+    sales:      ['sales', 'pelanggan', 'supplier', 'kontrak'],
+    mitra:      ['portal_mitra'],
+    customer:   ['portal_customer']
+  };
+  const DEFAULT_DATA = {
+    branches: [
+      { id: 'panakkukang', name: 'Cabang Panakkukang' },
+      { id: 'mallawa', name: 'Cabang Mallawa' }
+    ],
+    menus: [
+      { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+      { id: 'pos_sembako', label: 'POS Sembako', icon: '🛒' },
+      { id: 'pos_bbm', label: 'POS BBM (Pertalite)', icon: '⛽' },
+      { id: 'pos_konter', label: 'POS Konter', icon: '📱' },
+      { id: 'inventory', label: 'Inventory & Stok', icon: '📦' },
+      { id: 'pelanggan', label: 'Pelanggan Tetap', icon: '👥' },
+      { id: 'supplier', label: 'Supplier & Harga', icon: '🚚' },
+      { id: 'sales', label: 'Sales & Program', icon: '🛵' },
+      { id: 'kontrak', label: 'Kerjasama / Kontrak', icon: '📄' },
+      { id: 'titip_barang', label: 'Titip Barang', icon: '🤝' },
+      { id: 'maintenance', label: 'Biaya Maintenance', icon: '🛠️' },
+      { id: 'pengambilan', label: 'Piutang Owner/Crew', icon: '🧾' },
+      { id: 'akuntansi', label: 'Akuntansi', icon: '📒' },
+      { id: 'karyawan', label: 'Karyawan & User', icon: '🧑‍💼' },
+      { id: 'shift', label: 'Shift & Audit Log', icon: '🕒' },
+      { id: 'portal_mitra', label: 'Portal Mitra', icon: '🏪' },
+      { id: 'portal_customer', label: 'Belanja Customer', icon: '🛍️' }
+    ],
+    users: [
+      { id: 'u1', username: 'owner', pass: '1234', name: 'Riswandi (Owner)', role: 'owner', branchId: 'all', partnerId: null },
+      { id: 'u2', username: 'spv_panakkukang', pass: '1234', name: 'Supervisor Panakkukang', role: 'supervisor', branchId: 'panakkukang', partnerId: null },
+      { id: 'u3', username: 'crew', pass: '1234', name: 'Crew Kasir & Gudang', role: 'crew', branchId: 'panakkukang', partnerId: null },
+      { id: 'u4', username: 'sales', pass: '1234', name: 'Andi (Sales)', role: 'sales', branchId: 'panakkukang', partnerId: null },
+      { id: 'u5', username: 'mitra', pass: '1234', name: 'Dapur Bu Ani (Mitra)', role: 'mitra', branchId: 'panakkukang', partnerId: 'm1' },
+      { id: 'u6', username: 'customer', pass: '1234', name: 'Warung Bu Sitti (Customer)', role: 'customer', branchId: 'panakkukang', partnerId: null, customerId: 'c1' }
+    ],
+    categories: ['Ketengan', 'Air Gelas'],
+    products: [
+      { id: 'p1', sku: 'AG220', name: 'Air Gelas 220ml', category: 'Air Gelas', unit: 'pcs', price: 1000, cost: 500, stock: { panakkukang: 240, mallawa: 192 }, expiryDate: '2027-06-30', bundles: [{ qty: 3, price: 2000 }], tiers: [{ minQty: 48, price: 650, label: '1 Dus (48 pcs)' }] },
+      { id: 'p2', sku: 'RKSURYA', name: 'Gudang Garam Surya Ketengan', category: 'Ketengan', unit: 'btg', price: 2500, cost: 2000, stock: { panakkukang: 120, mallawa: 96 }, expiryDate: '2027-01-15', bundles: [{ qty: 3, price: 7000 }], tiers: [{ minQty: 12, price: 2250, label: 'Grosir 12 btg' }] },
+      { id: 'p3', sku: 'RKMILD', name: 'Sampoerna Mild Ketengan', category: 'Ketengan', unit: 'btg', price: 2500, cost: 2050, stock: { panakkukang: 100, mallawa: 80 }, expiryDate: '2027-09-01', bundles: [{ qty: 3, price: 7000 }], tiers: [{ minQty: 16, price: 2200, label: 'Grosir 16 btg' }] },
+      { id: 'p4', sku: 'RKSUPER', name: 'Djarum Super Ketengan', category: 'Ketengan', unit: 'btg', price: 2500, cost: 1950, stock: { panakkukang: 90, mallawa: 72 }, expiryDate: '2027-02-10', bundles: [{ qty: 3, price: 7000 }], tiers: [{ minQty: 12, price: 2200, label: 'Grosir 12 btg' }] }
+    ],
+    bbm: {
+      nozzle: 'Nozzle 1', name: 'Pertalite', price: 10000, cost: 8800,
+      stock: { panakkukang: 350, mallawa: 280 }, meterStart: 12500, meterCurrent: 12500,
+      history: [{ date: '2026-12-29 08:00', oldPrice: 10000, newPrice: 10000, by: 'Riswandi (Owner)', reason: 'Harga awal' }]
+    },
+    konterCategories: ['Pulsa & Paket', 'Token PLN', 'Voucher Fisik', 'Voucher Digital', 'Aksesoris'],
+    konterProviders: ['Telkomsel', 'Indosat', 'XL / Axis', 'Smartfren', 'PLN'],
+    returns: [{ id: 'rt1', date: '2026-12-29 08:00', branch: 'panakkukang', productName: 'Air Gelas 220ml', qty: 6, reason: 'Kemasan penyok', by: 'Crew Kasir & Gudang' }],
+    damagedStocks: [{ id: 'dm1', date: '2026-12-29 09:30', branch: 'panakkukang', productId: 'p1', productName: 'Air Gelas 220ml', qty: 4, category: 'Kemasan Rusak/Penyok', lossValue: 2000, reason: 'Tergencet saat bongkar muat', status: 'Write-off', by: 'Crew Kasir & Gudang' }],
+    konterItems: [
+      { id: 'k1', type: 'digital', category: 'Pulsa & Paket', provider: 'Telkomsel', name: 'Pulsa Telkomsel 50K', price: 52000, cost: 48500, stock: 999 },
+      { id: 'k2', type: 'digital', category: 'Token PLN', provider: 'PLN', name: 'Token Listrik PLN 50K', price: 52500, cost: 50000, stock: 999 },
+      { id: 'k3', type: 'voucher_fisik', category: 'Voucher Fisik', provider: 'Telkomsel', name: 'Voucher Fisik Telkomsel 10GB', price: 38000, cost: 34000, stock: 25 },
+      { id: 'k4', type: 'voucher_digital', category: 'Voucher Digital', provider: 'Indosat', name: 'Voucher Digital Indosat 15GB', price: 40000, cost: 36000, stock: 999 },
+      { id: 'k5', type: 'barang', category: 'Aksesoris', provider: 'Lainnya', name: 'Kabel Data Type-C Fast Charge', price: 25000, cost: 14000, stock: 18 }
+    ],
+    konterDeposit: 1500000,
+    customers: [
+      { id: 'c1', name: 'Warung Bu Sitti', wa: '6281234567890', address: 'Jl. Toddopuli Raya No. 12, Panakkukang', limit: 2000000, debt: 300000 },
+      { id: 'c2', name: 'Kios Pak Hendra', wa: '6285298765432', address: 'Jl. Poros Mallawa No. 5', limit: 1500000, debt: 0 }
+    ],
+    suppliers: [
+      { id: 's1', name: 'PT Sumber Makmur', wa: '628111222333', prices: { 'Air Gelas 220ml (Dus)': 24000, 'Gudang Garam Surya (Slop)': 285000 } },
+      { id: 's2', name: 'CV Berkah Grosir', wa: '628222333444', prices: { 'Air Gelas 220ml (Dus)': 22500, 'Gudang Garam Surya (Slop)': 290000 } }
+    ],
+    salesVisits: [{ id: 'v1', date: '2026-12-29 08:30', salesName: 'Andi (Sales)', company: 'PT Sumber Makmur', target: 'Warung Bu Sitti', branch: 'panakkukang', note: 'Penawaran paket air gelas 5 dus' }],
+    salesPrograms: [{ id: 'pr1', name: 'Bonus Target Air Gelas Des 2026', target: '100 Dus', bonus: 'Rp 250.000', validUntil: '2027-01-31', status: 'Aktif' }],
+    contracts: [
+      { id: 'ct1', partner: 'Brand Air Mineral Sehat', value: 5000000, duration: '6 Bulan (Jan–Jun 2027)', type: 'Uang Tunai', status: 'Aktif' },
+      { id: 'ct2', partner: 'Distributor Rokok Nusantara', value: 3000000, duration: '3 Bulan (Okt–Des 2026)', type: 'Barang', status: 'Aktif' }
+    ],
+    consignments: [{ id: 'cs1', partnerId: 'm1', partnerName: 'Dapur Bu Ani', wa: '6281344556677', item: 'Kue Pisang Goreng Krispi', scheme: 'Bayar Setelah Barang Laku', cost: 1500, sellPrice: 2000, stockIn: 40, sold: 18, branch: 'panakkukang' }],
+    transactions: [], journals: [], audits: [],
+    maintenanceCosts: [{ id: 'mt1', date: '2026-12-29 08:15', branch: 'panakkukang', category: 'Nozzle BBM', item: 'Servis selang & filter Pertalite', amount: 150000, by: 'Riswandi (Owner)', status: 'Lunas', note: 'Perawatan rutin bulanan' }],
+    internalReceivables: [{ id: 'pr1', date: '2026-12-29 09:00', branch: 'panakkukang', personName: 'Crew Kasir & Gudang', role: 'crew', item: 'Air Gelas 220ml (3 pcs)', qty: 3, total: 2000, paid: 0, status: 'Belum Lunas', note: 'Ambil untuk konsumsi jaga' }],
+    shift: { open: true, openedAt: '2026-12-29 07:30', startCash: 500000, cashSales: 0, nonCashSales: 0 }
+  };
+
+  let state = loadState(), session = null, activeTab = 'dashboard', activeBranch = 'panakkukang';
+  let isOnline = true, syncQueue = [], cart = [], posCat = 'Semua', posSearch = '', dashSearch = '', invSearch = '', invExpiryFilter = 'all';
+  let konterSub = 'digital', konterProviderFilter = 'Semua', custCart = [], custSearch = '', custCat = 'Semua', receiptWidth = '58', lastReceipt = null;
+
+  function loadState() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(raw)); } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+  function nowStr() { return new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); }
+  function branchName(id) { if (id === 'all') return 'Semua Cabang'; const b = state.branches.find(x => x.id === id); return b ? b.name : id; }
+  function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove('show'), 2500); }
+  function logAudit(action, detail) { state.audits.unshift({ time: nowStr(), user: session ? session.name : 'Sistem', branch: branchName(activeBranch), action, detail }); saveState(); }
+  function canAccess(tabId) { if (!session) return false; const perms = ROLE_PERMISSIONS[session.role] || []; return perms.includes('*') || perms.includes(tabId); }
+  function openModal(title, html) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalBody').innerHTML = html; document.getElementById('modalBackdrop').classList.add('active'); }
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('active'); }
+
+  function calcItemTotal(prod, qty) {
+    if (!qty || qty <= 0) return { total: 0, note: '' };
+    const tiers = (prod.tiers || []).slice().sort((a, b) => b.minQty - a.minQty);
+    for (const t of tiers) { if (qty >= t.minQty) return { total: qty * t.price, note: 'Grosir: ' + t.label + ' (' + fmtRp(t.price) + '/' + prod.unit + ')' }; }
+    const bundles = (prod.bundles || []).slice().sort((a, b) => b.qty - a.qty);
+    let rem = qty, sum = 0, parts = [];
+    for (const b of bundles) {
+      if (b.qty > 0 && rem >= b.qty) { const cnt = Math.floor(rem / b.qty); sum += cnt * b.price; rem = rem % b.qty; parts.push(cnt + 'x Paket ' + b.qty + prod.unit + ' (' + fmtRp(b.price) + ')'); }
+    }
+    if (rem > 0) { sum += rem * prod.price; parts.push(rem + ' ' + prod.unit + ' Eceran'); }
+    return { total: sum, note: parts.join(' + ') };
+  }
+
+  function doLogin(username, pass) {
+    const u = state.users.find(x => x.username.toLowerCase() === username.trim().toLowerCase() && x.pass === pass.trim());
+    if (!u) { const err = document.getElementById('loginErr'); err.textContent = 'Username atau PIN salah.'; err.classList.remove('hidden'); return; }
+    session = u;
+    activeBranch = u.branchId === 'all' ? state.branches[0].id : u.branchId;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    document.getElementById('sbUserName').textContent = u.name;
+    document.getElementById('sbUserRole').textContent = u.role.toUpperCase() + ' • ' + branchName(u.branchId);
+    activeTab = u.role === 'customer' ? 'portal_customer' : (u.role === 'mitra' ? 'portal_mitra' : (u.role === 'sales' ? 'sales' : (u.role === 'crew' ? 'pos_sembako' : 'dashboard')));
+    logAudit('LOGIN', u.name + ' (' + u.role + ') masuk ke sistem');
+    renderShell();
+  }
+
+  function renderBranchSelect() {
+    const sel = document.getElementById('branchSelect');
+    if (session.role === 'owner') { sel.innerHTML = '<option value="all">Semua Cabang</option>' + state.branches.map(b => '<option value="' + b.id + '">' + b.name + '</option>').join(''); sel.disabled = false; }
+    else { sel.innerHTML = '<option value="' + session.branchId + '">' + branchName(session.branchId) + '</option>'; sel.disabled = true; }
+    sel.value = activeBranch;
+  }
+
+  function renderSidebar() {
+    const nav = document.getElementById('sbNav');
+    nav.innerHTML = state.menus.filter(m => {
+      if (m.id === 'portal_mitra' && session.role !== 'mitra' && session.role !== 'owner') return false;
+      if (m.id === 'portal_customer' && session.role !== 'customer' && session.role !== 'owner') return false;
+      return canAccess(m.id);
+    }).map(m => '<button type="button" class="nav-item ' + (activeTab === m.id ? 'active' : '') + '" data-tab="' + m.id + '"><span>' + m.icon + '</span><span>' + m.label + '</span></button>').join('');
+  }
+
+  function renderShell() {
+    const activeEl = document.activeElement, activeId = activeEl && activeEl.id ? activeEl.id : null;
+    const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+    renderBranchSelect(); renderSidebar();
+    const m = state.menus.find(x => x.id === activeTab);
+    document.getElementById('pageTitle').textContent = m ? m.label : 'Indoberkah POS';
+    const mc = document.getElementById('mainContent');
+    if (activeTab === 'dashboard') mc.innerHTML = viewDashboard();
+    else if (activeTab === 'pos_sembako') mc.innerHTML = viewPosSembako();
+    else if (activeTab === 'pos_bbm') mc.innerHTML = viewPosBbm();
+    else if (activeTab === 'pos_konter') mc.innerHTML = viewPosKonter();
+    else if (activeTab === 'inventory') mc.innerHTML = viewInventory();
+    else if (activeTab === 'pelanggan') mc.innerHTML = viewPelanggan();
+    else if (activeTab === 'supplier') mc.innerHTML = viewSupplier();
+    else if (activeTab === 'sales') mc.innerHTML = viewSales();
+    else if (activeTab === 'kontrak') mc.innerHTML = viewKontrak();
+    else if (activeTab === 'titip_barang') mc.innerHTML = viewTitipBarang();
+    else if (activeTab === 'maintenance') mc.innerHTML = viewMaintenance();
+    else if (activeTab === 'pengambilan') mc.innerHTML = viewPengambilan();
+    else if (activeTab === 'akuntansi') mc.innerHTML = viewAkuntansi();
+    else if (activeTab === 'karyawan') mc.innerHTML = viewKaryawan();
+    else if (activeTab === 'shift') mc.innerHTML = viewShift();
+    else if (activeTab === 'portal_mitra') mc.innerHTML = viewPortalMitra();
+    else if (activeTab === 'portal_customer') mc.innerHTML = viewPortalCustomer();
+    if (activeId) { const r = document.getElementById(activeId); if (r && typeof r.focus === 'function') { r.focus(); if (selStart !== null && typeof r.setSelectionRange === 'function') { try { r.setSelectionRange(selStart, selStart); } catch (e) {} } } }
+  }
+
+  function viewDashboard() {
+    const txs = state.transactions.filter(t => activeBranch === 'all' || t.branch === activeBranch);
+    const omzet = txs.reduce((a, b) => a + b.total, 0);
+    const piutang = state.customers.reduce((a, b) => a + b.debt, 0);
+    const br = activeBranch === 'all' ? state.branches[0].id : activeBranch;
+    const q = (dashSearch || '').toLowerCase();
+    const filteredProds = state.products.filter(p => !q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
+    const quickCards = filteredProds.map(p => {
+      const bText = (p.bundles && p.bundles.length) ? p.bundles[0].qty + ' ' + p.unit + ' = ' + fmtRp(p.bundles[0].price) : 'Eceran ' + fmtRp(p.price) + '/' + p.unit;
+      return `<div class="prod-card"><div><span class="badge badge-orange">${p.category}</span><h4 style="margin-top:6px;">${p.name}</h4><div class="prod-price">${bText}</div><div class="text-muted">Eceran: ${fmtRp(p.price)}/${p.unit} • Stok: ${p.stock[br] || 0}</div></div><div style="display:flex;gap:6px;margin-top:10px;"><button type="button" class="btn btn-accent btn-sm" style="flex:1;" data-action="quick-sell" data-id="${p.id}">+ Jual Cepat</button>${session.role === 'owner' ? `<button type="button" class="btn btn-outline btn-sm" data-action="edit-bundle" data-id="${p.id}">⚙️</button>` : ''}</div></div>`;
+    }).join('');
+    return `<div class="grid grid-4" style="margin-bottom:16px;"><div class="kpi"><div class="kpi-label">Total Omzet</div><div class="kpi-val">${fmtRp(omzet)}</div></div><div class="kpi"><div class="kpi-label">Transaksi</div><div class="kpi-val">${txs.length}</div></div><div class="kpi"><div class="kpi-label">Total Piutang</div><div class="kpi-val">${fmtRp(piutang)}</div></div><div class="kpi"><div class="kpi-label">Stok Pertalite (${branchName(br)})</div><div class="kpi-val">${state.bbm.stock[br] || 0} L</div></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Mode Kasir & Menu Cepat</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="dashSearchInput" value="${dashSearch}" placeholder="Cari barang / SKU..." style="width:190px;"><button type="button" class="btn btn-primary btn-sm" data-action="go-pos-sembako">🖥️ Mode Kasir</button>${session.role === 'owner' ? `<button type="button" class="btn btn-outline btn-sm" data-action="open-add-category">+ Kategori</button><button type="button" class="btn btn-outline btn-sm" data-action="open-add-product">+ Tambah Produk</button>` : ''}</div></div>
+    <div class="pill-row" style="margin-bottom:10px;">${state.categories.map(cat => `<span class="badge badge-blue" style="padding:5px 10px;">${cat} ${session.role === 'owner' ? `<button type="button" style="border:none;background:none;color:#991b1b;font-weight:800;cursor:pointer;margin-left:4px;" data-action="del-category" data-cat="${cat}">×</button>` : ''}</span>`).join('')}</div>
+    <div class="prod-grid">${quickCards.length ? quickCards : '<div class="text-muted">Produk tidak ditemukan.</div>'}</div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Riwayat Transaksi Terbaru</div><button type="button" class="btn btn-outline btn-sm" data-action="export-tx">📥 Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>No. Struk</th><th>Kanal</th><th>Cabang</th><th>Total</th><th>Status</th></tr></thead><tbody>${txs.length ? txs.slice(0, 10).map(t => `<tr><td>${t.time}</td><td><strong>${t.id}</strong></td><td>${t.channel}</td><td>${branchName(t.branch)}</td><td>${fmtRp(t.total)}</td><td><span class="badge ${t.offline ? 'badge-orange' : 'badge-green'}">${t.offline ? 'Pending Sync' : 'Synced'}</span></td></tr>`).join('') : '<tr><td colspan="6" class="text-muted">Belum ada transaksi.</td></tr>'}</tbody></table></div></div>`;
+  }
+
+  function viewPosSembako() {
+    const br = activeBranch === 'all' ? state.branches[0].id : activeBranch, cats = ['Semua', ...state.categories], pq = (posSearch || '').toLowerCase();
+    const prods = state.products.filter(p => (posCat === 'Semua' || p.category === posCat) && (!pq || p.name.toLowerCase().includes(pq) || (p.sku || '').toLowerCase().includes(pq)));
+    const total = cart.reduce((s, c) => s + calcItemTotal(state.products.find(p => p.id === c.id), c.qty).total, 0);
+    return `<div class="pos-layout"><div class="card"><div class="card-head"><div class="card-title">POS Sembako (${branchName(br)})</div><div style="display:flex;gap:6px;"><input id="posSearchInput" value="${posSearch}" placeholder="Cari barang / SKU / barcode..." style="width:200px;"><button type="button" class="btn btn-outline btn-sm" data-action="sim-scan">Simulasi Scan</button></div></div>
+    <div class="pill-row">${cats.map(c => `<button type="button" class="pill ${posCat === c ? 'active' : ''}" data-action="pos-cat" data-cat="${c}">${c}</button>`).join('')}</div>
+    <div class="prod-grid">${prods.map(p => { const bText = (p.bundles && p.bundles.length) ? 'Paket: ' + p.bundles[0].qty + ' ' + p.unit + ' = ' + fmtRp(p.bundles[0].price) : ''; return `<div class="prod-card"><div><span class="badge badge-blue">${p.category}</span><h4 style="margin-top:6px;">${p.name}</h4><div class="prod-price">${fmtRp(p.price)} / ${p.unit}</div>${bText ? `<div style="font-size:11px;color:var(--success);font-weight:700;">${bText}</div>` : ''}<div class="text-muted">Stok: ${p.stock[br] || 0} ${p.unit}</div></div><button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="add-cart" data-id="${p.id}">+ Tambah</button></div>`; }).join('')}</div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Keranjang Kasir</div><button type="button" class="btn btn-outline btn-sm" data-action="clear-cart">Kosongkan</button></div>
+    ${cart.length ? cart.map(c => { const p = state.products.find(x => x.id === c.id), res = calcItemTotal(p, c.qty); return `<div class="cart-item"><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:13px;">${p.name}</div><div class="text-muted">${res.note}</div></div><div class="qty-box"><button type="button" class="qty-btn" data-action="cart-dec" data-id="${p.id}">-</button><span style="min-width:24px;text-align:center;font-weight:700;">${c.qty}</span><button type="button" class="qty-btn" data-action="cart-inc" data-id="${p.id}">+</button></div><div style="font-weight:700;min-width:78px;text-align:right;">${fmtRp(res.total)}</div></div>`; }).join('') : '<div class="text-muted" style="padding:20px 0;text-align:center;">Keranjang masih kosong.</div>'}
+    <div class="pay-box"><div class="r-row" style="margin-bottom:8px;"><strong>TOTAL</strong><span class="money-big">${fmtRp(total)}</span></div>
+    <div class="form-group"><label>Metode Bayar</label><select id="payMethod"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Piutang</option></select></div>
+    <div class="form-group"><label>Pelanggan (untuk Piutang)</label><select id="payCustomer"><option value="">-- Umum / Tunai --</option>${state.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Uang Diterima</label><input id="payReceived" type="number" value="${total}"></div>
+    <div class="pill-row">${[total, 5000, 10000, 20000, 50000, 100000].map(v => `<button type="button" class="btn btn-outline btn-sm" data-action="quick-cash" data-val="${v}">${v === total ? 'Pas' : fmtRp(v)}</button>`).join('')}</div>
+    <div class="r-row" style="margin:8px 0;"><strong>Kembalian</strong><strong id="payChange" class="text-green">${fmtRp(0)}</strong></div>
+    <button type="button" class="btn btn-success btn-block" data-action="checkout-sembako">Bayar & Cetak Struk</button></div></div></div>`;
+  }
+
+  function viewPosBbm() {
+    const br = activeBranch === 'all' ? state.branches[0].id : activeBranch, b = state.bbm;
+    return `<div class="grid grid-2"><div class="card"><div class="card-head"><div class="card-title">⛽ ${b.nozzle} — ${b.name}</div>${session.role === 'owner' ? `<button type="button" class="btn btn-outline btn-sm" data-action="edit-bbm-price">⚙️ Ubah Harga Pertalite</button>` : ''}</div>
+    <div style="background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:8px;margin-bottom:12px;"><div class="r-row"><span>Harga Jual / Liter</span><strong style="font-size:18px;color:var(--accent);">${fmtRp(b.price)}</strong></div><div class="r-row text-muted"><span>Stok Tangki (${branchName(br)})</span><strong>${b.stock[br] || 0} Liter</strong></div><div class="r-row text-muted"><span>Totalizer Meter</span><strong>${b.meterCurrent} L</strong></div></div>
+    <div class="form-group"><label>Beli Berdasarkan Nominal (Rp)</label><input id="bbmRp" type="number" value="20000"></div>
+    <div class="pill-row">${[10000, 20000, 50000, 100000].map(v => `<button type="button" class="btn btn-outline btn-sm" data-action="bbm-quick" data-val="${v}">${fmtRp(v)}</button>`).join('')}</div>
+    <div class="pay-box"><div class="r-row"><span>Estimasi Liter</span><strong id="bbmLiter">${(20000 / b.price).toFixed(2)} L</strong></div><div class="form-group" style="margin-top:8px;"><label>Uang Diterima</label><input id="bbmPay" type="number" value="20000"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn btn-accent" style="flex:1;" data-action="checkout-bbm">Proses &amp; Cetak</button><button type="button" class="btn btn-success" style="flex:1;" data-action="checkout-bbm-noprint">Selesai Tanpa Print</button></div></div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px;">Histori Perubahan Harga Pertalite</div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Lama</th><th>Baru</th><th>Oleh</th><th>Alasan</th></tr></thead><tbody>${b.history.map(h => `<tr><td>${h.date}</td><td>${fmtRp(h.oldPrice)}</td><td><strong>${fmtRp(h.newPrice)}</strong></td><td>${h.by}</td><td>${h.reason}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  }
+
+  function viewPosKonter() {
+    const providers = state.konterProviders || [], cats = state.konterCategories || [];
+    const items = state.konterItems.filter(i => (konterSub === 'all' || i.type === konterSub) && (konterProviderFilter === 'Semua' || (i.provider || '') === konterProviderFilter));
+    return `<div class="card"><div class="card-head"><div class="card-title">POS Konter Digital — Saldo Deposit: <span style="color:var(--primary);">${fmtRp(state.konterDeposit)}</span></div>${session.role === 'owner' ? `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" data-action="add-konter-cat">+ Kategori</button><button type="button" class="btn btn-outline btn-sm" data-action="add-konter-provider">+ Provider</button><button type="button" class="btn btn-accent btn-sm" data-action="add-konter">+ Tambah Item</button></div>` : ''}</div>
+    <div class="subtabs">${[['all','Semua'],['digital','Layanan Digital'],['voucher_fisik','Voucher Fisik'],['voucher_digital','Voucher Digital'],['barang','Barang & Aksesoris']].map(([k,l]) => `<button type="button" class="pill ${konterSub === k ? 'active' : ''}" data-action="konter-sub" data-sub="${k}">${l}</button>`).join('')}</div>
+    <div class="pill-row"><button type="button" class="pill ${konterProviderFilter === 'Semua' ? 'active' : ''}" data-action="konter-prov" data-prov="Semua">Semua Provider</button>${providers.map(pr => `<span style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="pill ${konterProviderFilter === pr ? 'active' : ''}" data-action="konter-prov" data-prov="${pr}">${pr}</button>${session.role === 'owner' ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-konter-prov" data-prov="${pr}">×</button>` : ''}</span>`).join('')}</div>
+    <div class="pill-row" style="margin-bottom:12px;">${cats.map(ct => `<span class="badge badge-gray" style="padding:4px 8px;">${ct} ${session.role === 'owner' ? `<button type="button" style="border:none;background:none;color:#991b1b;font-weight:800;cursor:pointer;" data-action="del-konter-cat" data-cat="${ct}">×</button>` : ''}</span>`).join('')}</div>
+    <div class="prod-grid">${items.map(i => `<div class="prod-card"><div><span class="badge badge-blue">${(i.provider || 'Umum').toUpperCase()}</span> <span class="badge badge-orange">${i.type.replace('_',' ').toUpperCase()}</span><h4 style="margin-top:6px;">${i.name}</h4><div class="text-muted">${i.category || ''}</div><div class="prod-price">${fmtRp(i.price)}</div><div class="text-muted">Modal: ${fmtRp(i.cost)} • Stok: ${i.stock}</div></div><div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="sell-konter" data-id="${i.id}">Jual &amp; Cetak</button><button type="button" class="btn btn-success btn-sm" data-action="sell-konter-noprint" data-id="${i.id}">Tanpa Print</button>${session.role === 'owner' ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-konter" data-id="${i.id}">🗑️</button>` : ''}</div></div>`).join('')}</div></div>`;
+  }
+
+  function getExpiryStatus(expStr) {
+    if (!expStr) return { label: '-', badge: 'badge-gray', code: 'ok' };
+    const diffDays = Math.ceil((new Date(expStr) - new Date()) / 86400000);
+    if (diffDays < 0) return { label: 'EXPIRED (' + expStr + ')', badge: 'badge-red', code: 'expired' };
+    if (diffDays <= 30) return { label: 'Mendekati Exp (' + expStr + ')', badge: 'badge-orange', code: 'near' };
+    return { label: expStr, badge: 'badge-green', code: 'ok' };
+  }
+
+  function viewInventory() {
+    const iq = (invSearch || '').toLowerCase();
+    const list = state.products.filter(p => (!iq || p.name.toLowerCase().includes(iq) || (p.sku || '').toLowerCase().includes(iq) || (p.category || '').toLowerCase().includes(iq)) && (invExpiryFilter === 'all' || getExpiryStatus(p.expiryDate).code === invExpiryFilter));
+    const totalStok = state.products.reduce((s, p) => s + (p.stock.panakkukang || 0) + (p.stock.mallawa || 0), 0), returns = state.returns || [];
+    return `<div class="grid grid-4" style="margin-bottom:16px;"><div class="kpi"><div class="kpi-label">Total Stok Jual (Semua Cabang)</div><div class="kpi-val">${totalStok}</div></div><div class="kpi"><div class="kpi-label">Total Stok Rusak</div><div class="kpi-val text-red">${(state.damagedStocks || []).reduce((s, d) => s + (Number(d.qty) || 0), 0)}</div></div><div class="kpi"><div class="kpi-label">Total Retur Barang</div><div class="kpi-val text-red">${returns.length}</div></div><div class="kpi"><div class="kpi-label">Produk Expired / Mendekati</div><div class="kpi-val text-red">${state.products.filter(p => getExpiryStatus(p.expiryDate).code !== 'ok').length}</div></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Inventory &amp; Master Produk</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="invSearchInput" value="${invSearch}" placeholder="Cari produk / SKU..." style="width:180px;"><select id="invExpSelect" style="width:auto;"><option value="all" ${invExpiryFilter==='all'?'selected':''}>Semua Expired</option><option value="near" ${invExpiryFilter==='near'?'selected':''}>Mendekati Expired</option><option value="expired" ${invExpiryFilter==='expired'?'selected':''}>Sudah Expired</option></select><button type="button" class="btn btn-danger btn-sm" data-action="add-damaged">+ Catat Stok Rusak</button><button type="button" class="btn btn-primary btn-sm" data-action="add-return">+ Retur Barang</button>${session.role === 'owner' ? `<button type="button" class="btn btn-outline btn-sm" data-action="open-add-category">+ Kategori</button><button type="button" class="btn btn-accent btn-sm" data-action="open-add-product">+ Tambah Produk</button>` : ''}</div></div>
+    <div class="table-wrap"><table><thead><tr><th>SKU</th><th>Nama Produk</th><th>Kategori</th><th>Eceran</th><th>Stok Panakkukang</th><th>Stok Mallawa</th><th>Expired</th><th>Aksi</th></tr></thead><tbody>${list.map(p => { const exp = getExpiryStatus(p.expiryDate); return `<tr><td>${p.sku}</td><td><strong>${p.name}</strong></td><td>${p.category}</td><td>${fmtRp(p.price)}</td><td>${p.stock.panakkukang || 0} ${p.unit}</td><td>${p.stock.mallawa || 0} ${p.unit}</td><td><span class="badge ${exp.badge}">${exp.label}</span></td><td>${session.role === 'owner' ? `<button type="button" class="btn btn-outline btn-sm" data-action="edit-bundle" data-id="${p.id}">Atur Harga/Exp</button> <button type="button" class="btn btn-danger btn-sm" data-action="del-product" data-id="${p.id}">Hapus</button>` : '<span class="text-muted">Hanya lihat</span>'}</td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px;">Riwayat Retur Barang</div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Cabang</th><th>Produk</th><th>Qty</th><th>Alasan</th><th>Oleh</th></tr></thead><tbody>${returns.length ? returns.map(r => `<tr><td>${r.date}</td><td>${branchName(r.branch)}</td><td><strong>${r.productName}</strong></td><td>${r.qty}</td><td>${r.reason}</td><td>${r.by}</td></tr>`).join('') : '<tr><td colspan="6" class="text-muted">Belum ada retur.</td></tr>'}</tbody></table></div></div><div class="card"><div class="card-head"><div class="card-title">⚠️ Riwayat Stok Rusak & Penghapusan (Write-off)</div><div class="text-muted">Total Kerugian: <strong class="text-red">${fmtRp((state.damagedStocks || []).reduce((s, d) => s + (Number(d.lossValue) || 0), 0))}</strong></div></div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Cabang</th><th>Produk</th><th>Qty</th><th>Kategori</th><th>Nilai Kerugian</th><th>Status</th><th>Oleh</th><th>Aksi</th></tr></thead><tbody>${(state.damagedStocks || []).length ? (state.damagedStocks || []).map(d => `<tr><td>${d.date}</td><td>${branchName(d.branch)}</td><td><strong>${d.productName}</strong><div class="text-muted">${d.reason || ''}</div></td><td class="text-red" style="font-weight:700;">${d.qty}</td><td><span class="badge badge-orange">${d.category}</span></td><td class="text-red" style="font-weight:700;">${fmtRp(d.lossValue)}</td><td><span class="badge badge-gray">${d.status}</span></td><td>${d.by}</td><td>${['owner','supervisor'].includes(session.role) ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-damaged" data-id="${d.id}">Hapus</button>` : '-'}</td></tr>`).join('') : '<tr><td colspan="9" class="text-muted">Belum ada catatan stok rusak.</td></tr>'}</tbody></table></div></div>`;
+  }
+
+  function viewPelanggan() {
+    return `<div class="card"><div class="card-head"><div class="card-title">Pelanggan Tetap & Piutang</div><button type="button" class="btn btn-accent btn-sm" data-action="add-customer">+ Tambah Pelanggan</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. WhatsApp</th><th>Alamat</th><th>Limit Kredit</th><th>Piutang</th><th>Aksi</th></tr></thead><tbody>${state.customers.map(c => `<tr><td><strong>${c.name}</strong></td><td><a href="https://wa.me/${c.wa}" target="_blank" style="color:var(--success);font-weight:600;text-decoration:none;">💬 ${c.wa}</a></td><td>${c.address}</td><td>${fmtRp(c.limit)}</td><td class="${c.debt > 0 ? 'text-red' : 'text-green'}" style="font-weight:700;">${fmtRp(c.debt)}</td><td><button type="button" class="btn btn-danger btn-sm" data-action="del-customer" data-id="${c.id}">Hapus</button></td></tr>`).join('')}
